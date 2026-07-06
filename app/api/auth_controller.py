@@ -4,7 +4,10 @@ from pydantic import BaseModel, EmailStr
 from app.repositories.db import get_db
 from app.services.auth_service import authenticate, register
 
-router = APIRouter(prefix="/auth")
+router = APIRouter(
+    prefix="/auth",
+    tags=["Authentication"]
+    )
 
 class UserRegister(BaseModel):
     username: str

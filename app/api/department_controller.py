@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from app.repositories.db import get_db
 from app.services.department_service import create, get_departments, get_department, update_department, delete_department
 from app.models.department import Department
+from app.api.user_access import require_role
 
 router = APIRouter(
     prefix="/departments",
@@ -19,7 +20,7 @@ class DepartmentResponse(BaseModel):
     code: str
 
 @router.post("", response_model=DepartmentResponse)
-def create_department(department: DepartmentDto, db: Session = Depends(get_db)):
+def create_department(department: DepartmentDto, db: Session = Depends(get_db), current_user: dict = Depends(require_role("ADMIN"))):
     existing_department = create(
         db=db,
         name=department.name,
@@ -34,13 +35,13 @@ def create_department(department: DepartmentDto, db: Session = Depends(get_db)):
 
 #get all departments
 @router.get("", response_model=list[DepartmentResponse])
-def get_all_department(db: Session = Depends(get_db)):
+def get_all_department(db: Session = Depends(get_db), current_user: dict = Depends(require_role("USER"))):
     departments = get_departments(db=db)
     return departments
 
 #get department by id
 @router.get("/{id}", response_model=DepartmentResponse)
-def get_department_by_id(id:int, db: Session = Depends(get_db)):
+def get_department_by_id(id:int, db: Session = Depends(get_db), current_user: dict = Depends(require_role("STUDENT"))):
     department = get_department(
         db=db,
         id=id
